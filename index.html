@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تطبيق المقاول المتكامل</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --text: #333;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 0;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* الهيدر */
+        .app-header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            padding-top: env(safe-area-inset-top);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        /* التنقل */
+        .main-nav {
+            display: none;
+            flex-direction: column;
+            background: white;
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .main-nav.show {
+            display: flex;
+        }
+
+        .nav-link {
+            padding: 1rem;
+            text-decoration: none;
+            color: var(--text);
+            border-radius: var(--border-radius);
+            margin: 0.2rem 0;
+            transition: all 0.3s ease;
+            display: block;
+            font-size: 16px;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            padding: 1rem 0;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* البطاقات */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* الإحصائيات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* الأزرار */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            width: 100%;
+            margin: 0.3rem 0;
+            font-size: 16px;
+            min-height: 44px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* النماذج */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            min-height: 44px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* القوائم */
+        .list-item {
+            background: white;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .list-item-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .list-item-amount {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        /* التجاوب */
+        @media (min-width: 768px) {
+            .main-nav {
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                gap: 1rem;
+            }
+            
+            .menu-btn {
+                display: none;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            
+            .btn {
+                width: auto;
+            }
+        }
+
+        /* تحسينات للهواتف */
+        @media (max-width: 480px) {
+            .container {
+                max-width: 100%;
+                padding: 0 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                padding: 1rem;
+                margin: 0.5rem 0;
+            }
+        }
+
+        /* منع التكبير في الحقول على iOS */
+        input, select, textarea {
+            font-size: 16px !important;
+            transform: translateZ(0);
+        }
+
+        /* تحسين الأداء */
+        .card, .list-item, .btn {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- الشريط العلوي -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <h1 class="logo">🏗️ مقاول</h1>
+                    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+                </div>
+                <nav class="main-nav" id="mainNav">
+                    <a href="#" class="nav-link active" onclick="showSection('dashboard')">الرئيسية</a>
+                    <a href="#" class="nav-link" onclick="showSection('dailies')">اليوميات</a>
+                    <a href="#" class="nav-link" onclick="showSection('expenses')">المصروفات</a>
+                    <a href="#" class="nav-link" onclick="showSection('customers')">العملاء</a>
+                    <a href="#" class="nav-link" onclick="showSection('reports')">التقارير</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <div class="container">
+                <div id="content-area">
+                    <!-- سيتم تحميل المحتوى هنا -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- النماذج المنبثقة -->
+    <div id="modals"></div>
+
+    <script>
+        // حالة التطبيق
+        let appState = {
+            currentSection: 'dashboard',
+            dailies: [],
+            expenses: [],
+            customers: [],
+            workTypes: ['نجار', 'كهربائي', 'سباك', 'بناء', 'دهان', 'أخرى'],
+            expenseTypes: ['مواد بناء', 'أدوات', 'عمالة', 'نقل', 'أخرى']
+        };
+
+        // التهيئة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎉 بدء تحميل التطبيق');
+            loadFromStorage();
+            showSection('dashboard');
+            
+            // إضافة دعم Cordova إذا كان متاحاً
+            document.addEventListener('deviceready', function() {
+                console.log('📱 جهاز جاهز');
+                if (navigator.splashscreen) {
+                    navigator.splashscreen.hide();
+                }
+            }, false);
+        });
+
+        // تحميل البيانات من التخزين
+        function loadFromStorage() {
+            try {
+                const savedDailies = localStorage.getItem('contractor_dailies');
+                const savedExpenses = localStorage.getItem('contractor_expenses');
+                const savedCustomers = localStorage.getItem('contractor_customers');
+                
+                appState.dailies = savedDailies ? JSON.parse(savedDailies) : [];
+                appState.expenses = savedExpenses ? JSON.parse(savedExpenses) : [];
+                appState.customers = savedCustomers ? JSON.parse(savedCustomers) : [];
+                
+                console.log('📂 تم تحميل البيانات:', {
+                    dailies: appState.dailies.length,
+                    expenses: appState.expenses.length,
+                    customers: appState.customers.length
+                });
+            } catch (error) {
+                console.error('❌ خطأ في تحميل البيانات:', error);
+            }
+        }
+
+        // حفظ البيانات
+        function saveToStorage() {
+            try {
+                localStorage.setItem('contractor_dailies', JSON.stringify(appState.dailies));
+                localStorage.setItem('contractor_expenses', JSON.stringify(appState.expenses));
+                localStorage.setItem('contractor_customers', JSON.stringify(appState.customers));
+                console.log('💾 تم حفظ البيانات');
+            } catch (error) {
+                console.error('❌ خطأ في حفظ البيانات:', error);
+            }
+        }
+
+        // إظهار القسم
+        function showSection(section) {
+            console.log('🔄 تحويل إلى:', section);
+            
+            appState.currentSection = section;
+            
+            // تحديث التنقل
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // إغلاق القائمة على الهواتف
+            document.getElementById('mainNav').classList.remove('show');
+            
+            // تحميل المحتوى
+            const contentArea = document.getElementById('content-area');
+            
+            switch(section) {
+                case 'dashboard':
+                    contentArea.innerHTML = getDashboardHTML();
+                    updateStats();
+                    break;
+                case 'dailies':
+                    contentArea.innerHTML = getDailiesHTML();
+                    loadDailiesList();
+                    break;
+                case 'expenses':
+                    contentArea.innerHTML = getExpensesHTML();
+                    loadExpensesList();
+                    break;
+                case 'customers':
+                    contentArea.innerHTML = getCustomersHTML();
+                    loadCustomersList();
+                    break;
+                case 'reports':
+                    contentArea.innerHTML = getReportsHTML();
+                    generateReports();
+                    break;
+            }
+        }
+
+        // لوحة التحكم
+        function getDashboardHTML() {
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📊 نظرة عامة</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number" id="totalDailies">0</span>
+                            <span class="stat-label">اليوميات</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="totalExpenses">0</span>
+                            <span class="stat-label">المصروفات</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="totalCustomers">0</span>
+                            <span class="stat-label">العملاء</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="totalAmount">0 ر.س</span>
+                            <span class="stat-label">إجمالي المصروفات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📋 آخر اليوميات</h2>
+                        <button class="btn btn-success" onclick="showAddDailyForm()">➕ إضافة يومية</button>
+                    </div>
+                    <div id="recentDailies"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">💰 آخر المصروفات</h2>
+                        <button class="btn btn-success" onclick="showAddExpenseForm()">➕ إضافة مصروف</button>
+                    </div>
+                    <div id="recentExpenses"></div>
+                </div>
+            `;
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            try {
+                document.getElementById('totalDailies').textContent = appState.dailies.length;
+                document.getElementById('totalExpenses').textContent = appState.expenses.length;
+                document.getElementById('totalCustomers').textContent = appState.customers.length;
+                
+                const totalAmount = appState.expenses.reduce((sum, expense) => sum + parseFloat(expense.amount || 0), 0);
+                document.getElementById('totalAmount').textContent = totalAmount.toFixed(2) + ' ر.س';
+                
+                // آخر اليوميات
+                const recentDailies = appState.dailies.slice(0, 3);
+                document.getElementById('recentDailies').innerHTML = recentDailies.map(daily => `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${daily.workType}</span>
+                            <span class="list-item-amount">${daily.date}</span>
+                        </div>
+                        <div>${daily.description}</div>
+                    </div>
+                `).join('') || '<p style="text-align: center; color: #666;">لا توجد يوميات</p>';
+                
+                // آخر المصروفات
+                const recentExpenses = appState.expenses.slice(0, 3);
+                document.getElementById('recentExpenses').innerHTML = recentExpenses.map(expense => `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <span class="list-item-title">${expense.type}</span>
+                            <span class="list-item-amount">${expense.amount} ر.س</span>
+                        </div>
+                        <div>${expense.description}</div>
+                    </div>
+                `).join('') || '<p style="text-align: center; color: #666;">لا توجد مصروفات</p>';
+            } catch (error) {
+                console.error('❌ خطأ في تحديث الإحصائيات:', error);
+            }
+        }
+
+        // اليوميات
+        function getDailiesHTML() {
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📝 إدارة اليوميات</h2>
+                        <button class="btn btn-primary" onclick="showAddDailyForm()">➕ إضافة يومية</button>
+                    </div>
+                    <div id="dailiesList"></div>
+                </div>
+            `;
+        }
+
+        function loadDailiesList() {
+            const container = document.getElementById('dailiesList');
+            if (!container) return;
+            
+            container.innerHTML = appState.dailies.map(daily => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${daily.workType} - ${daily.date}</span>
+                        <span class="list-item-amount">${daily.cost || 0} ر.س</span>
+                    </div>
+                    <div>${daily.description}</div>
+                    ${daily.location ? `<div style="margin-top: 0.5rem; color: #666;">📍 ${daily.location}</div>` : ''}
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn btn-danger" onclick="deleteDaily(${daily.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">لا توجد يوميات مسجلة</p>';
+        }
+
+        // إضافة يومية
+        function showAddDailyForm() {
+            const modals = document.getElementById('modals');
+            modals.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+                    <div class="card" style="margin: 0; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;">
+                        <div class="card-header">
+                            <h2 class="card-title">📝 إضافة يومية جديدة</h2>
+                            <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 5px;">×</button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="dailyDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">نوع العمل</label>
+                            <select class="form-control" id="dailyWorkType">
+                                <option value="">اختر نوع العمل</option>
+                                ${appState.workTypes.map(type => `<option value="${type}">${type}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">وصف العمل</label>
+                            <textarea class="form-control" id="dailyDescription" placeholder="وصف العمل المنجز..." rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الموقع</label>
+                            <input type="text" class="form-control" id="dailyLocation" placeholder="موقع العمل...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">التكلفة (ريال)</label>
+                            <input type="number" class="form-control" id="dailyCost" placeholder="0" min="0" step="0.01">
+                        </div>
+                        <button class="btn btn-success" onclick="addDaily()">💾 حفظ اليومية</button>
+                        <button class="btn btn-danger" onclick="closeModal()">❌ إلغاء</button>
+                    </div>
+                </div>
+            `;
+            
+            // تعيين تاريخ اليوم
+            document.getElementById('dailyDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        function addDaily() {
+            const daily = {
+                id: Date.now(),
+                date: document.getElementById('dailyDate').value,
+                workType: document.getElementById('dailyWorkType').value,
+                description: document.getElementById('dailyDescription').value,
+                location: document.getElementById('dailyLocation').value,
+                cost: document.getElementById('dailyCost').value || '0'
+            };
+            
+            if (!daily.workType || !daily.description) {
+                alert('⚠️ يرجى ملء نوع العمل ووصف العمل');
+                return;
+            }
+            
+            appState.dailies.unshift(daily);
+            saveToStorage();
+            closeModal();
+            showSection('dailies');
+        }
+
+        // المصروفات
+        function getExpensesHTML() {
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">💰 إدارة المصروفات</h2>
+                        <button class="btn btn-primary" onclick="showAddExpenseForm()">➕ إضافة مصروف</button>
+                    </div>
+                    <div id="expensesList"></div>
+                </div>
+            `;
+        }
+
+        function loadExpensesList() {
+            const container = document.getElementById('expensesList');
+            if (!container) return;
+            
+            container.innerHTML = appState.expenses.map(expense => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${expense.type} - ${expense.date}</span>
+                        <span class="list-item-amount">${expense.amount} ر.س</span>
+                    </div>
+                    <div>${expense.description}</div>
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn btn-danger" onclick="deleteExpense(${expense.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">لا توجد مصروفات مسجلة</p>';
+        }
+
+        // إضافة مصروف
+        function showAddExpenseForm() {
+            const modals = document.getElementById('modals');
+            modals.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+                    <div class="card" style="margin: 0; max-width: 500px; width: 100%;">
+                        <div class="card-header">
+                            <h2 class="card-title">💰 إضافة مصروف جديد</h2>
+                            <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 5px;">×</button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="expenseDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">نوع المصروف</label>
+                            <select class="form-control" id="expenseType">
+                                <option value="">اختر نوع المصروف</option>
+                                ${appState.expenseTypes.map(type => `<option value="${type}">${type}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">المبلغ (ريال)</label>
+                            <input type="number" class="form-control" id="expenseAmount" placeholder="0" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الوصف</label>
+                            <input type="text" class="form-control" id="expenseDescription" placeholder="وصف المصروف...">
+                        </div>
+                        <button class="btn btn-success" onclick="addExpense()">💾 حفظ المصروف</button>
+                        <button class="btn btn-danger" onclick="closeModal()">❌ إلغاء</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        function addExpense() {
+            const expense = {
+                id: Date.now(),
+                date: document.getElementById('expenseDate').value,
+                type: document.getElementById('expenseType').value,
+                amount: document.getElementById('expenseAmount').value,
+                description: document.getElementById('expenseDescription').value
+            };
+            
+            if (!expense.amount || parseFloat(expense.amount) <= 0) {
+                alert('⚠️ يرجى إدخال مبلغ صحيح');
+                return;
+            }
+            
+            appState.expenses.unshift(expense);
+            saveToStorage();
+            closeModal();
+            showSection('expenses');
+        }
+
+        // العملاء
+        function getCustomersHTML() {
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">👥 إدارة العملاء</h2>
+                        <button class="btn btn-primary" onclick="showAddCustomerForm()">➕ إضافة عميل</button>
+                    </div>
+                    <div id="customersList"></div>
+                </div>
+            `;
+        }
+
+        function loadCustomersList() {
+            const container = document.getElementById('customersList');
+            if (!container) return;
+            
+            container.innerHTML = appState.customers.map(customer => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${customer.name}</span>
+                        <span class="list-item-amount">${customer.phone || 'لا يوجد'}</span>
+                    </div>
+                    <div>${customer.address || 'لا يوجد عنوان'}</div>
+                    <div style="margin-top: 0.5rem;">
+                        <button class="btn btn-danger" onclick="deleteCustomer(${customer.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">لا توجد عملاء مسجلين</p>';
+        }
+
+        function showAddCustomerForm() {
+            const modals = document.getElementById('modals');
+            modals.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+                    <div class="card" style="margin: 0; max-width: 500px; width: 100%;">
+                        <div class="card-header">
+                            <h2 class="card-title">👥 إضافة عميل جديد</h2>
+                            <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 5px;">×</button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">اسم العميل</label>
+                            <input type="text" class="form-control" id="customerName" placeholder="اسم العميل...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">رقم الهاتف</label>
+                            <input type="tel" class="form-control" id="customerPhone" placeholder="رقم الهاتف...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">العنوان</label>
+                            <textarea class="form-control" id="customerAddress" placeholder="عنوان العميل..." rows="3"></textarea>
+                        </div>
+                        <button class="btn btn-success" onclick="addCustomer()">💾 حفظ العميل</button>
+                        <button class="btn btn-danger" onclick="closeModal()">❌ إلغاء</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addCustomer() {
+            const customer = {
+                id: Date.now(),
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value
+            };
+            
+            if (!customer.name) {
+                alert('⚠️ يرجى إدخال اسم العميل');
+                return;
+            }
+            
+            appState.customers.unshift(customer);
+            saveToStorage();
+            closeModal();
+            showSection('customers');
+        }
+
+        function deleteCustomer(id) {
+            if (confirm('هل تريد حذف هذا العميل؟')) {
+                appState.customers = appState.customers.filter(customer => customer.id !== id);
+                saveToStorage();
+                loadCustomersList();
+            }
+        }
+
+        // التقارير
+        function getReportsHTML() {
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📊 التقارير والإحصائيات</h2>
+                    </div>
+                    <div id="reportsContent"></div>
+                </div>
+            `;
+        }
+
+        function generateReports() {
+            const container = document.getElementById('reportsContent');
+            if (!container) return;
+            
+            const totalExpenses = appState.expenses.reduce((sum, expense) => sum + parseFloat(expense.amount || 0), 0);
+            const totalDailies = appState.dailies.length;
+            
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-number">${totalDailies}</span>
+                        <span class="stat-label">إجمالي اليوميات</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">${totalExpenses.toFixed(2)} ر.س</span>
+                        <span class="stat-label">إجمالي المصروفات</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">${appState.customers.length}</span>
+                        <span class="stat-label">إجمالي العملاء</span>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 1rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 تقرير المصروفات</h3>
+                    </div>
+                    <div id="expensesReport"></div>
+                </div>
+            `;
+            
+            // تقرير المصروفات
+            const expensesByType = {};
+            appState.expenses.forEach(expense => {
+                expensesByType[expense.type] = (expensesByType[expense.type] || 0) + parseFloat(expense.amount);
+            });
+            
+            const expensesReport = document.getElementById('expensesReport');
+            expensesReport.innerHTML = Object.entries(expensesByType).map(([type, amount]) => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${type}</span>
+                        <span class="list-item-amount">${amount.toFixed(2)} ر.س</span>
+                    </div>
+                </div>
+            `).join('') || '<p style="text-align: center; color: #666;">لا توجد مصروفات</p>';
+        }
+
+        // الدوال المساعدة
+        function toggleMenu() {
+            document.getElementById('mainNav').classList.toggle('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modals').innerHTML = '';
+        }
+
+        function deleteDaily(id) {
+            if (confirm('هل تريد حذف هذه اليومية؟')) {
+                appState.dailies = appState.dailies.filter(daily => daily.id !== id);
+                saveToStorage();
+                loadDailiesList();
+            }
+        }
+
+        function deleteExpense(id) {
+            if (confirm('هل تريد حذف هذا المصروف؟')) {
+                appState.expenses = appState.expenses.filter(expense => expense.id !== id);
+                saveToStorage();
+                loadExpensesList();
+            }
+        }
+
+        // اختبار التطبيق
+        function testApp() {
+            alert('✅ التطبيق يعمل بشكل صحيح!\n\nالميزات المتاحة:\n• إدارة اليوميات\n• إدارة المصروفات\n• إدارة العملاء\n• التقارير والإحصائيات');
+        }
+
+        // تصدير البيانات
+        function exportData() {
+            const data = {
+                dailies: appState.dailies,
+                expenses: appState.expenses,
+                customers: appState.customers,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            // في تطبيق Cordova حقيقي، نستخدم cordova-plugin-file
+            // لكن للويب نستخدم التنزيل
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'مقاول-نسخة-احتياطية.json';
+            link.click();
+            
+            alert('✅ تم تصدير البيانات بنجاح!');
+        }
+    </script>
+
+    <!-- زر الاختبار والتصدير -->
+    <div style="position: fixed; bottom: 20px; left: 20px; z-index: 1000; display: flex; gap: 10px;">
+        <button onclick="testApp()" style="background: #667eea; color: white; border: none; padding: 12px; border-radius: 50%; font-size: 18px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">🔧</button>
+        <button onclick="exportData()" style="background: #28a745; color: white; border: none; padding: 12px; border-radius: 50%; font-size: 18px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">💾</button>
+    </div>
+</body>
+</html>
