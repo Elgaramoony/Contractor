@@ -1,0 +1,36 @@
+{
+  "dir": "rtl",
+  "lang": "ar",
+  "name": "مقاول - إدارة المقاولات",
+  "short_name": "مقاول",
+  "description": "تطبيق متكامل لإدارة أعمال المقاولات واليوميات والمصروفات",
+  "theme_color": "#667eea",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "orientation": "portrait",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/username/repo-name/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/username/repo-name/icon-512.png",
+      "sizes": "512x512", 
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/username/repo-name/screenshot1.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ]
+}
